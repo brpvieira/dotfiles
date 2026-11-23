@@ -5,7 +5,21 @@ return {
     -- debugging UI
     {
       "rcarriga/nvim-dap-ui",
-      dependencies = { "nvim-neotest/nvim-nio" },
+      dependencies = {
+        {
+          "mfussenegger/nvim-dap-python",
+          lazy = true,
+          config = function()
+            -- debugpy is installed in my standard Python virtualenv so that it's
+            -- available with all the other modules.
+            require("dap-python").setup("python3")
+          end,
+          dependencies = {
+            "mfussenegger/nvim-dap",
+          },
+        },
+        "nvim-neotest/nvim-nio"
+      },
       config = function()
         local dap, dapui = require("dap"), require("dapui")
         dapui.setup()
@@ -294,37 +308,43 @@ return {
       require('dap').continue()
     end, { desc = "DAP Continue / Start" })
 
+    vim.keymap.set('n', '<F17>', function()
+      require('dap').terminate()
+    end, { desc = "DAP Terminate" })
+
     vim.keymap.set('n', '<F6>', function()
       require('dap').step_into()
     end, { desc = "DAP Step Into" })
 
-    vim.keymap.set('n', '<F7>', function()
+    vim.keymap.set('n', '<F18>', function()
       require('dap').step_out()
+
     end, { desc = "DAP Step Out" })
-
-    vim.keymap.set('n', '<F8>', function()
-      require('dap').step_over()
-    end, { desc = "DAP Step Over" })
-
     vim.keymap.set('n', '<F9>', function()
       require('dap').toggle_breakpoint()
     end, { desc = "DAP Toggle Breakpoint" })
 
-    vim.keymap.set('n', '<Leader>B', function()
+    vim.keymap.set('n', '<F21>a', function()
+      require('dap').set_breakpoint(
+        nil, nil, vim.fn.input('Log point message: '))
+    end, { desc = 'DAP Set Log Point' })
+
+    vim.keymap.set('n', '<F21>c', function()
       require('dap').set_breakpoint(vim.fn.input('Breakpoint condition: '))
     end, { desc = "DAP Conditional Breakpoint" })
 
-    vim.keymap.set('n', '<Leader>L', function()
-      require('dap').set_breakpoint(
-        nil, nil, vim.fn.input('Log point message: '))
-    end, { desc = 'Set Log Point' })
+    vim.keymap.set('n', '<F10>', function()
+      require('dap').step_over()
+    end, { desc = "DAP Step Over" })
+
+    vim.keymap.set('n', '<F34>', function()
+      require('dap').run_to_cursor()
+    end, { desc = 'DAP Run to Cursor' })
+
 
     vim.keymap.set('n', '<Leader>ui', function()
       require('dapui').toggle()
     end, { desc = "DAP Toggle UI Layout" })
 
-    vim.keymap.set('n', '<leader>dc', function()
-      require('dap').run_to_cursor()
-    end, { desc = 'Debug: Run to Cursor' })
   end,
 }
