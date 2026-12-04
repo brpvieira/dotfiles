@@ -135,7 +135,19 @@ return {
       --    https://github.com/pmizio/typescript-tools.nvim
       --
       -- But for many setups, the LSP (`ts_ls`) will work just fine
-      ts_ls = {},
+      ts_ls = {
+        -- TypeScript 7+ ships no tsserver.js, so ts_ls warns and falls back to its
+        -- bundled version. Select the bundled one explicitly in that case.
+        before_init = function(params, config)
+          local root = config.root_dir
+          if not root then return end
+          local lib = root .. '/node_modules/typescript/lib'
+          if not vim.uv.fs_stat(lib) or vim.uv.fs_stat(lib .. '/tsserver.js') then return end
+          local bundled = vim.fn.stdpath 'data' .. '/mason/packages/typescript-language-server/node_modules/typescript/lib/tsserver.js'
+          if not vim.uv.fs_stat(bundled) then return end
+          params.initializationOptions = vim.tbl_deep_extend('force', params.initializationOptions or {}, { tsserver = { path = bundled } })
+        end,
+      },
 
       eslint =  {
         settings = {
